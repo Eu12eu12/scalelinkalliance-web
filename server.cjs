@@ -10,6 +10,7 @@ const crypto = require('crypto');
 // Use real DB-backed CMS to mirror production logic
 const db = require('./models');
 const cmsRoutes = require('./routes/cms');
+const aiVisibility = require('./utils/aiVisibility');
 
 const app = express();
 
@@ -670,7 +671,8 @@ const frontendDistPath = fs.existsSync(path.join(__dirname, 'dist'))
   ? path.join(__dirname, 'dist')
   : path.join(__dirname, 'Frontend/dist');
 
-app.use(express.static(frontendDistPath));
+// index:false so "/" goes through the SEO renderer (meta, JSON-LD, Link headers) instead of raw index.html
+app.use(express.static(frontendDistPath, { index: false }));
 
 // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // ERROR HANDLING
@@ -718,22 +720,8 @@ const SEO_REGISTRY = {
     description: 'ScaleLink Alliance is a done-for-you digital growth partner providing high-performance website development, digital marketing, CRM automation, and dedicated technical support under one accountable team.',
     canonical: 'https://www.scalelinkalliance.com/',
     h1: 'Build Better Systems. Attract More Customers. Grow With One Team.',
-    summary: 'ScaleLink Alliance helps businesses build and improve the digital systems behind growth — websites, lead generation, CRM, automation, marketing and ongoing technical support under one professional relationship.',
-    schema: {
-      '@context': 'https://schema.org',
-      '@type': 'ProfessionalService',
-      'name': 'ScaleLink Alliance',
-      'url': 'https://www.scalelinkalliance.com',
-      'logo': 'https://www.scalelinkalliance.com/favicon.png',
-      'image': 'https://www.scalelinkalliance.com/hero-bg.jpg',
-      'description': 'Done-for-you digital growth partner providing website development, marketing, automation, and ongoing support under one accountable team.',
-      'areaServed': 'Worldwide',
-      'sameAs': [
-        'https://www.linkedin.com/company/scalelink-alliance',
-        'https://x.com/ScaleLinkA',
-        'https://www.instagram.com/scale.link.alliance/'
-      ]
-    }
+    summary: 'ScaleLink Alliance helps businesses build and improve the digital systems behind growth — websites, lead generation, CRM, automation, marketing and ongoing technical support under one professional relationship.'
+    // Organization / ProfessionalService JSON-LD for the whole site lives in Frontend/index.html
   },
   '/about': {
     title: 'About ScaleLink Alliance | Done-For-You Business Systems & Digital Services',
@@ -933,6 +921,12 @@ function renderSeoPage(req, res, pageConfig) {
   const canonicalUrl = pageConfig.canonical || `https://www.scalelinkalliance.com${req.path}`;
   const imageUrl = pageConfig.image || 'https://www.scalelinkalliance.com/hero-bg.jpg';
   const ogType = pageConfig.ogType || 'website';
+  const cleanPagePath = req.path.replace(/\/+$/, '') || '/';
+  // Page-level structured data: WebPage subtype + BreadcrumbList (+ Service / FAQPage where relevant)
+  const pageSchemas = [
+    ...(pageConfig.schema ? [pageConfig.schema] : []),
+    ...(pageConfig.ogType === 'article' ? [] : aiVisibility.pageSchemas(cleanPagePath, pageConfig))
+  ];
 
   const metaTags = `
     <title>${pageTitle}</title>
@@ -950,7 +944,10 @@ function renderSeoPage(req, res, pageConfig) {
     <meta name="twitter:title" content="${pageTitle}" />
     <meta name="twitter:description" content="${description}" />
     <meta name="twitter:image" content="${imageUrl}" />
-    ${pageConfig.schema ? `<script type="application/ld+json">\n${JSON.stringify(pageConfig.schema, null, 2)}\n</script>` : ''}
+    <link rel="alternate" type="text/markdown" href="${cleanPagePath === '/' ? '/index.md' : `${cleanPagePath}.md`}" />
+    <script type="application/ld+json">
+${JSON.stringify(pageSchemas, null, 2).replace(/</g, '\\u003c')}
+    </script>
   `;
 
   // Strip fallback/baseline meta in index.html to avoid duplicate tags
@@ -969,7 +966,8 @@ function renderSeoPage(req, res, pageConfig) {
       <div style="font-family:system-ui,-apple-system,sans-serif;padding:2rem;max-width:850px;margin:0 auto;line-height:1.6;color:#1e293b;">
         <h1>${escapeHtml(pageConfig.h1 || pageTitle)}</h1>
         <p>${escapeHtml(pageConfig.summary || description)}</p>
-        <p><a href="/">Home</a> | <a href="/services">Services</a> | <a href="/build-from-scratch">Build From Scratch</a> | <a href="/scale-existing-website">Scale Existing</a> | <a href="/about">About Us</a> | <a href="/contact">Contact</a></p>
+        <p><a href="/">Home</a> | <a href="/services">Services</a> | <a href="/build-from-scratch">Build From Scratch</a> | <a href="/scale-existing-website">Scale Existing</a> | <a href="/about">About Us</a> | <a href="/contact">Contact</a> | <a href="/legal?tab=privacy">Privacy Policy</a> | <a href="/legal?tab=terms">Terms of Service</a></p>
+        <address>ScaleLink Alliance, ${escapeHtml(aiVisibility.BUSINESS.address.streetAddress)}, ${escapeHtml(aiVisibility.BUSINESS.address.addressLocality)}, ${aiVisibility.BUSINESS.address.addressRegion} ${aiVisibility.BUSINESS.address.postalCode} · <a href="tel:+18156690642">${aiVisibility.BUSINESS.telephone}</a> · <a href="mailto:${aiVisibility.BUSINESS.email}">${aiVisibility.BUSINESS.email}</a></address>
       </div>
     </noscript>`;
     html = html.replace('<div id="root"></div>', `<div id="root"></div>\n${semanticBlock}`);
@@ -978,6 +976,29 @@ function renderSeoPage(req, res, pageConfig) {
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   return res.send(html);
 }
+
+// ─── REAL 404 FOR UNKNOWN URLS ───
+// Serves the SPA shell (React renders NotFoundPage) but with HTTP status 404 so
+// crawlers and AI agents don't index soft-404s.
+function sendNotFound(req, res) {
+  const accept = req.accepts(['html', 'json']);
+  if (req.path.startsWith('/api/') || accept === 'json') {
+    return res.status(404).json({ error: 'Not found' });
+  }
+  const indexPath = path.join(frontendDistPath, 'index.html');
+  res.status(404);
+  res.setHeader('X-Robots-Tag', 'noindex');
+  if (/\.[a-z0-9]+$/i.test(req.path) || !fs.existsSync(indexPath)) {
+    return res.type('text/plain').send('Not found');
+  }
+  let html = fs.readFileSync(indexPath, 'utf8');
+  html = html.replace(/<title>.*?<\/title>/i, '<title>Page Not Found | ScaleLink Alliance</title>');
+  html = html.replace('<meta charset="UTF-8" />', '<meta charset="UTF-8" />\n    <meta name="robots" content="noindex" />');
+  return res.type('html').send(html);
+}
+
+// ─── AI VISIBILITY: llms.txt, Markdown, MCP, Link headers ───
+aiVisibility.installAiVisibility(app, { db, registry: SEO_REGISTRY });
 
 // ─── DYNAMIC SITEMAP.XML ───
 app.get('/sitemap.xml', async (req, res) => {
@@ -1070,7 +1091,7 @@ app.get('/resources/:slug', async (req, res, next) => {
     });
 
     if (!resource) {
-      return res.sendFile(indexPath);
+      return sendNotFound(req, res);
     }
 
     return renderSeoPage(req, res, {
@@ -1110,11 +1131,31 @@ app.get('/resources/:slug', async (req, res, next) => {
 
 // ─── CATCH-ALL ROUTE WITH SEO MATCHING ───
 // Note: Express 5 requires named wildcard params (/path-to-regexp v8)
-app.get('/*path', (req, res) => {
+// ('/*path' alone does not match "/" in Express 5, so list the root explicitly)
+app.get(['/', '/*path'], async (req, res) => {
   const cleanPath = req.path.replace(/\/+$/, '') || '/';
   if (SEO_REGISTRY[cleanPath]) {
     return renderSeoPage(req, res, SEO_REGISTRY[cleanPath]);
   }
+
+  const route = await aiVisibility.checkRoute({ db, registry: SEO_REGISTRY }, cleanPath);
+  if (!route.ok) {
+    return sendNotFound(req, res);
+  }
+
+  // CMS service pages not in the registry: pre-render their metadata + Service schema
+  if (route.service) {
+    const s = route.service;
+    return renderSeoPage(req, res, {
+      title: `${s.title} | ScaleLink Alliance`,
+      description: (s.description || s.intro || '').replace(/<[^>]+>/g, '').slice(0, 300),
+      canonical: `https://www.scalelinkalliance.com/services/${s.slug}`,
+      h1: s.title,
+      summary: (s.intro || s.description || '').replace(/<[^>]+>/g, '').slice(0, 500),
+      offerPrice: s.startingPrice
+    });
+  }
+
   res.sendFile(path.join(frontendDistPath, 'index.html'));
 });
 
