@@ -35,33 +35,160 @@
     <meta name="twitter:image" content="https://www.scalelinkalliance.com/hero-bg.jpg" />
 
     <!-- Schema.org Structured Data -->
+    <!-- Keep business details in sync with utils/aiVisibility.js (BUSINESS) -->
     <script type="application/ld+json">
-    [
-      {
-        "@context": "https://schema.org",
-        "@type": "Organization",
-        "name": "ScaleLink Alliance",
-        "url": "https://www.scalelinkalliance.com",
-        "logo": "https://www.scalelinkalliance.com/favicon.png",
-        "sameAs": [
-          "https://www.linkedin.com/company/scalelink-alliance",
-          "https://x.com/ScaleLinkA",
-          "https://www.instagram.com/scale.link.alliance/"
-        ],
-        "description": "Done-for-you digital growth partner providing website development, marketing, automation, and ongoing support under one accountable team."
-      },
-      {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "ScaleLink Alliance",
-        "url": "https://www.scalelinkalliance.com",
-        "potentialAction": {
-          "@type": "SearchAction",
-          "target": "https://www.scalelinkalliance.com/services?q={search_term_string}",
-          "query-input": "required name=search_term_string"
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": ["Organization", "ProfessionalService"],
+          "@id": "https://www.scalelinkalliance.com/#organization",
+          "name": "ScaleLink Alliance",
+          "legalName": "ScaleLink Alliance",
+          "url": "https://www.scalelinkalliance.com/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://www.scalelinkalliance.com/scalelink-logo.png"
+          },
+          "image": "https://www.scalelinkalliance.com/hero-bg.jpg",
+          "description": "Done-for-you digital growth partner providing website development, digital marketing, CRM automation, and ongoing technical support under one accountable team.",
+          "telephone": "+1-815-669-0642",
+          "email": "support@scalelinkalliance.com",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "2250 Point Blvd",
+            "addressLocality": "Elgin",
+            "addressRegion": "IL",
+            "postalCode": "60123",
+            "addressCountry": "US"
+          },
+          "openingHoursSpecification": [
+            {
+              "@type": "OpeningHoursSpecification",
+              "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+              "opens": "09:00",
+              "closes": "18:00"
+            }
+          ],
+          "contactPoint": [
+            {
+              "@type": "ContactPoint",
+              "contactType": "customer support",
+              "telephone": "+1-815-669-0642",
+              "email": "support@scalelinkalliance.com",
+              "areaServed": "Worldwide",
+              "availableLanguage": ["English"],
+              "url": "https://www.scalelinkalliance.com/contact"
+            },
+            {
+              "@type": "ContactPoint",
+              "contactType": "sales",
+              "telephone": "+1-815-669-0642",
+              "email": "contact@scalelinkalliance.com",
+              "areaServed": "Worldwide",
+              "availableLanguage": ["English"],
+              "url": "https://www.scalelinkalliance.com/request-service"
+            }
+          ],
+          "areaServed": "Worldwide",
+          "priceRange": "$$",
+          "knowsAbout": [
+            "Website development",
+            "Search engine optimization",
+            "Paid advertising",
+            "Lead generation",
+            "CRM and marketing automation",
+            "API integration",
+            "Web application development",
+            "Copywriting",
+            "Graphic design",
+            "Brand identity"
+          ],
+          "hasOfferCatalog": {
+            "@type": "OfferCatalog",
+            "name": "Digital growth services",
+            "url": "https://www.scalelinkalliance.com/services",
+            "itemListElement": [
+              { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Website Development", "url": "https://www.scalelinkalliance.com/services/website-development" } },
+              { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "SEO", "url": "https://www.scalelinkalliance.com/services/seo" } },
+              { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Lead Generation", "url": "https://www.scalelinkalliance.com/services/lead-generation" } },
+              { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Paid Advertising", "url": "https://www.scalelinkalliance.com/services/paid-advertising" } },
+              { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "CRM & Marketing Automation", "url": "https://www.scalelinkalliance.com/services/crm-marketing-automation" } },
+              { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "API Integration", "url": "https://www.scalelinkalliance.com/services/api-integration" } },
+              { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Web App Development", "url": "https://www.scalelinkalliance.com/services/web-app-development" } }
+            ]
+          },
+          "sameAs": [
+            "https://www.linkedin.com/company/scalelink-alliance",
+            "https://x.com/ScaleLinkA",
+            "https://www.youtube.com/@ScaleLinkAli",
+            "https://www.instagram.com/scale.link.alliance/"
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://www.scalelinkalliance.com/#website",
+          "name": "ScaleLink Alliance",
+          "url": "https://www.scalelinkalliance.com/",
+          "publisher": { "@id": "https://www.scalelinkalliance.com/#organization" },
+          "inLanguage": "en",
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": "https://www.scalelinkalliance.com/services?q={search_term_string}",
+            "query-input": "required name=search_term_string"
+          }
         }
-      }
-    ]
+      ]
+    }
+    </script>
+
+    <link rel="alternate" type="text/markdown" title="LLM-friendly site index" href="/llms.txt" />
+
+    <!-- WebMCP: expose site tools to in-browser AI agents (no-op in browsers without navigator.modelContext) -->
+    <script>
+      (function () {
+        var mc = typeof navigator !== 'undefined' && navigator.modelContext;
+        if (!mc) return;
+        function callMcp(name, args) {
+          return fetch('/mcp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ jsonrpc: '2.0', id: Date.now(), method: 'tools/call', params: { name: name, arguments: args || {} } })
+          }).then(function (r) { return r.json(); }).then(function (r) {
+            return r.result || { content: [{ type: 'text', text: (r.error && r.error.message) || 'Request failed' }], isError: true };
+          });
+        }
+        function proxy(name, description, inputSchema) {
+          return { name: name, description: description, inputSchema: inputSchema, annotations: { readOnlyHint: true },
+            execute: function (args) { return callMcp(name, args); } };
+        }
+        var empty = { type: 'object', properties: {} };
+        var tools = [
+          proxy('get_business_info', 'Get ScaleLink Alliance contact details, address, hours and social profiles.', empty),
+          proxy('list_services', 'List all services ScaleLink Alliance offers with starting prices and links.', empty),
+          proxy('get_service', 'Get full details of one service by slug (from list_services).',
+            { type: 'object', properties: { slug: { type: 'string' } }, required: ['slug'] }),
+          proxy('get_faq', 'Answers to common questions about services, pricing, process and payments.',
+            { type: 'object', properties: { query: { type: 'string', description: 'Optional keyword filter' } } }),
+          proxy('search_site', 'Search pages, services, articles and FAQ on scalelinkalliance.com.',
+            { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] }),
+          {
+            name: 'open_page',
+            description: 'Navigate this browser tab to a page on scalelinkalliance.com, e.g. "/contact", "/request-service", "/free-website-review".',
+            inputSchema: { type: 'object', properties: { path: { type: 'string', description: 'Site path starting with /' } }, required: ['path'] },
+            execute: function (args) {
+              var p = String((args && args.path) || '/');
+              if (p.charAt(0) !== '/' || p.charAt(1) === '/') return { content: [{ type: 'text', text: 'Path must start with a single /' }], isError: true };
+              window.location.assign(p);
+              return { content: [{ type: 'text', text: 'Navigating to ' + p }] };
+            }
+          }
+        ];
+        try {
+          if (typeof mc.provideContext === 'function') mc.provideContext({ tools: tools });
+          else if (typeof mc.registerTool === 'function') tools.forEach(function (t) { mc.registerTool(t); });
+        } catch (e) { /* ignore */ }
+      })();
     </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -83,7 +210,17 @@
           <li><a href="/business-partners">Business Partners</a> — Verified collaborations and strategic growth partnerships.</li>
           <li><a href="/about">About Us</a> — Learn why we built ScaleLink Alliance under one accountable leadership team.</li>
           <li><a href="/contact">Contact Our Team</a> — Speak with our digital systems team today.</li>
+          <li><a href="/faq">FAQ</a> — Answers about services, pricing, milestones and payment protection.</li>
+          <li><a href="/legal?tab=privacy">Privacy Policy</a> · <a href="/legal?tab=terms">Terms of Service</a> · <a href="/legal">Legal</a></li>
         </ul>
+        <h2>Contact</h2>
+        <address>
+          ScaleLink Alliance<br />
+          2250 Point Blvd, Elgin, IL 60123, United States<br />
+          Phone: <a href="tel:+18156690642">+1-815-669-0642</a><br />
+          Email: <a href="mailto:support@scalelinkalliance.com">support@scalelinkalliance.com</a><br />
+          Hours: Monday–Friday, 9:00–18:00
+        </address>
       </div>
     </noscript>
     <script type="module" src="/src/main.jsx"></script>

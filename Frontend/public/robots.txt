@@ -1,4 +1,13 @@
+# ScaleLink Alliance — https://www.scalelinkalliance.com
+#
+# Content Signals (https://contentsignals.org) — how our content may be used:
+#   search   = building a search index and showing links/snippets      → yes
+#   ai-input = feeding content into AI answers in real time (RAG, etc.) → yes
+#   ai-train = training or fine-tuning AI models                        → yes
+# LLM-friendly index: https://www.scalelinkalliance.com/llms.txt
+
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 
 # Non-public / admin / transactional routes — keep out of search indexes
