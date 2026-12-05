@@ -185,8 +185,8 @@
           }
         ];
         try {
-          if (typeof mc.provideContext === 'function') mc.provideContext({ tools: tools });
-          else if (typeof mc.registerTool === 'function') tools.forEach(function (t) { mc.registerTool(t); });
+          if (typeof mc.registerTool === 'function') tools.forEach(function (t) { mc.registerTool(t); });
+          else if (typeof mc.provideContext === 'function') mc.provideContext({ tools: tools });
         } catch (e) { /* ignore */ }
       })();
     </script>
@@ -199,7 +199,7 @@
     <div id="root"></div>
     <noscript>
       <div style="font-family:system-ui,-apple-system,sans-serif;padding:2rem;max-width:800px;margin:0 auto;line-height:1.6;color:#1e293b;">
-        <h1>ScaleLink Alliance — Done-For-You Business Systems &amp; Digital Growth</h1>
+        <h2>ScaleLink Alliance — Done-For-You Business Systems &amp; Digital Growth</h2>
         <p>ScaleLink Alliance helps businesses build and scale high-performance digital systems — including website development from scratch, scaling existing websites, digital marketing, CRM automation, and dedicated monthly technical support under one accountable team.</p>
         <h2>Our Core Growth Solutions</h2>
         <ul>

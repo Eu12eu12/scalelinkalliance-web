@@ -672,7 +672,9 @@ const frontendDistPath = fs.existsSync(path.join(__dirname, 'dist'))
   : path.join(__dirname, 'Frontend/dist');
 
 // index:false so "/" goes through the SEO renderer (meta, JSON-LD, Link headers) instead of raw index.html
-app.use(express.static(frontendDistPath, { index: false }));
+// /sitemap.xml skips the static copy so the dynamic route (published CMS resources) answers it
+const serveFrontend = express.static(frontendDistPath, { index: false });
+app.use((req, res, next) => (req.path === '/sitemap.xml' ? next() : serveFrontend(req, res, next)));
 
 // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // ERROR HANDLING
