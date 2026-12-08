@@ -955,7 +955,7 @@ Use our complimentary Website Growth Review to evaluate your funnel metrics and 
               {activeResourceList.map((resource, index) => {
                 const targetSlug = resource.slug || resource.id;
                 const minutes = calculateReadingTime(resource.richHtmlContent);
-                const readLabel = minutes ? `${minutes} min read` : resource.readTime;
+                const readLabel = [minutes ? `${minutes} min` : resource.readTime, resource.audience].filter(Boolean).join(' · ');
                 return (
                   <motion.div
                     key={resource.id || index}
