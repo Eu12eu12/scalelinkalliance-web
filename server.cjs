@@ -880,11 +880,11 @@ const SEO_REGISTRY = {
     summary: 'Strategic relationships that create opportunities and professional services that help businesses execute on those opportunities.'
   },
   '/resources': {
-    title: 'Business Growth & Digital Marketing Resources | ScaleLink Alliance',
-    description: 'Actionable guides, strategic frameworks, benchmarks, and deep-dives for business leaders building sustainable digital growth systems.',
+    title: 'Website & Lead Generation Resources for Small Businesses | ScaleLink Alliance',
+    description: 'Guides, articles and tools to help small businesses get more leads from their website.',
     canonical: 'https://www.scalelinkalliance.com/resources',
-    h1: 'Strategic Resources & Business Insights',
-    summary: 'Guides, insights, and frameworks designed to help entrepreneurs and business leaders scale their organizations.'
+    h1: 'Website & Lead Generation Resources',
+    summary: 'Practical guides and articles on turning your website into a steady source of enquiries and customers.'
   },
   '/faq': {
     title: 'Frequently Asked Questions | Services, Pricing & Process | ScaleLink Alliance',
