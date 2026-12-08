@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { FaFileAlt, FaNetworkWired, FaHandshake, FaChartLine, FaDownload, FaVideo, FaBookOpen, FaCalculator, FaArrowRight, FaTimes, FaChevronLeft, FaChevronRight, FaShareAlt, FaPrint, FaTags, FaCalendarAlt } from 'react-icons/fa';
+import { FaFileAlt, FaNetworkWired, FaHandshake, FaChartLine, FaDownload, FaVideo, FaBookOpen, FaCalculator, FaArrowRight, FaTimes, FaChevronLeft, FaChevronRight, FaShareAlt, FaPrint, FaTags, FaCalendarAlt, FaSearch, FaEnvelope, FaClock, FaTag } from 'react-icons/fa';
 
 // Helper to format dates to "Month DD, YYYY"
 const formatDate = (dateString) => {
@@ -14,6 +14,31 @@ const formatDate = (dateString) => {
     year: 'numeric'
   }).format(date);
 };
+
+// Same formula as ResourceDetailPage, so the card and the article agree
+const calculateReadingTime = (html) => {
+  if (!html) return null;
+  const words = html.replace(/<[^>]+>/g, ' ').trim().split(/\s+/).length;
+  return Math.max(1, Math.ceil(words / 200));
+};
+
+// Card summaries: keep to one sentence so none end mid-thought
+const firstSentence = (text) => {
+  if (!text) return '';
+  const clean = text.replace(/\s+/g, ' ').trim();
+  const match = clean.match(/^.*?[.!?](?=\s|$)/);
+  return match ? match[0] : clean;
+};
+
+// Featured slot falls back to this guide when no non-promotional resource is marked Featured in the CMS
+const FALLBACK_FEATURED_SLUG = 'turn-more-website-visitors-into-customers-a-practical-guide-to-conversion-optimization';
+
+// "Start here" list: fixed, so readers can find these again
+const START_HERE_SLUGS = [
+  'why-your-website-isnt-generating-leads-in-2026-and-how-to-fix-it',
+  'turn-more-enquiries-into-customers-build-a-follow-up-system-that-works',
+  'wordpress-vs-custom-development-which-is-right-for-your-business'
+];
 
 // Component for individual document articles
 // Replaces regular hyphens between letters with Non-Breaking Hyphen (U+2011)
@@ -312,7 +337,7 @@ const ResourcesPage = () => {
   const [activeDocument, setActiveDocument] = useState(null);
 
   useEffect(() => {
-    document.title = 'Business Growth & Digital Marketing Resources | ScaleLink Alliance';
+    document.title = 'Website & Lead Generation Resources for Small Businesses | ScaleLink Alliance';
 
     const setMeta = (name, content) => {
       let tag = document.querySelector(`meta[name="${name}"]`);
@@ -324,15 +349,77 @@ const ResourcesPage = () => {
       tag.setAttribute('content', content);
     };
 
-    setMeta('keywords', 'business growth resources');
+    setMeta('keywords', 'small business website guides, lead generation, website conversion');
+    setMeta('description', 'Guides, articles and tools to help small businesses get more leads from their website.');
   }, []);
 
   // CMS API State
   const [cmsResources, setCmsResources] = useState([]);
   const [cmsTypes, setCmsTypes] = useState([]);
   const [loadingCms, setLoadingCms] = useState(true);
+  const [cmsLoadedOnce, setCmsLoadedOnce] = useState(false);
   const [cmsFeatured, setCmsFeatured] = useState(null);
-  const [archiveResources, setArchiveResources] = useState([]);
+  const [startHere, setStartHere] = useState([]);
+  const [promo, setPromo] = useState(null);
+
+  // Search (debounced)
+  const [searchInput, setSearchInput] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setSearchQuery(searchInput.trim());
+      setPage(1);
+    }, 350);
+    return () => clearTimeout(t);
+  }, [searchInput]);
+
+  // Email signup
+  const [signupEmail, setSignupEmail] = useState('');
+  const [signupState, setSignupState] = useState('idle'); // idle | sending | done | error
+  const [signupMessage, setSignupMessage] = useState('');
+  const handleSignup = async (e) => {
+    e.preventDefault();
+    setSignupState('sending');
+    try {
+      const res = await fetch('/api/public/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: signupEmail, source: 'resources_page' })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || 'Something went wrong. Please try again.');
+      setSignupState('done');
+      setSignupMessage("You're on the list. New guides will come straight to your inbox.");
+      setSignupEmail('');
+    } catch (err) {
+      setSignupState('error');
+      setSignupMessage(err.message);
+    }
+  };
+
+  // One-time loads: types with counts, featured, promo banner, fixed Start-here list
+  useEffect(() => {
+    fetch('/api/cms/resource-types?withCounts=1').then(r => r.json()).then(types => {
+      if (Array.isArray(types)) setCmsTypes(types);
+    }).catch(() => {});
+
+    fetch('/api/cms/resources/promotion').then(r => r.json()).then(p => {
+      if (p && !p.error && p.title) setPromo(p);
+    }).catch(() => {});
+
+    fetch('/api/cms/resources/featured').then(r => r.json()).then(async (featured) => {
+      if (featured && !featured.error && featured.title) {
+        setCmsFeatured(featured);
+        return;
+      }
+      const fb = await fetch(`/api/cms/resources/by-slug/${FALLBACK_FEATURED_SLUG}`).then(r => r.json()).catch(() => null);
+      if (fb && fb.resource) setCmsFeatured(fb.resource);
+    }).catch(() => {});
+
+    Promise.all(START_HERE_SLUGS.map(slug =>
+      fetch(`/api/cms/resources/by-slug/${slug}`).then(r => r.json()).then(d => d && d.resource).catch(() => null)
+    )).then(list => setStartHere(list.filter(Boolean)));
+  }, []);
   
   // Pagination State
   const [page, setPage] = useState(1);
@@ -344,24 +431,23 @@ const ResourcesPage = () => {
     const params = new URLSearchParams({
       page: page,
       limit: ITEMS_PER_PAGE,
-      category: activeCategory
+      category: activeCategory,
+      excludePromotions: '1'
     });
+    if (searchQuery) params.set('q', searchQuery);
 
-    Promise.all([
-      fetch(`/api/cms/resources?${params.toString()}`).then(r => r.json()).catch(() => ({ resources: [] })),
-      fetch('/api/cms/resource-types').then(r => r.json()).catch(() => []),
-      fetch('/api/cms/resources/featured').then(r => r.json()).catch(() => null),
-      fetch('/api/cms/resources/archive').then(r => r.json()).catch(() => [])
-    ]).then(([data, types, featured, archive]) => {
-      if (data.resources) {
-        setCmsResources(data.resources);
-        setTotalPages(data.totalPages || 1);
-      }
-      if (Array.isArray(types)) setCmsTypes(types);
-      if (featured && !featured.error) setCmsFeatured(featured);
-      if (Array.isArray(archive)) setArchiveResources(archive);
-    }).finally(() => setLoadingCms(false));
-  }, [page, activeCategory]);
+    fetch(`/api/cms/resources?${params.toString()}`)
+      .then(r => r.json())
+      .catch(() => ({ resources: [] }))
+      .then((data) => {
+        if (data.resources) {
+          setCmsResources(data.resources);
+          setTotalPages(data.totalPages || 1);
+          if (data.resources.length > 0 || searchQuery || activeCategory !== 'all') setCmsLoadedOnce(true);
+        }
+      })
+      .finally(() => setLoadingCms(false));
+  }, [page, activeCategory, searchQuery]);
 
   // Reset page when category changes
   const handleCategoryChange = (catId) => {
@@ -572,16 +658,19 @@ Use our complimentary Website Growth Review to evaluate your funnel metrics and 
   ]
 
   // Use CMS types if available, otherwise fall back to hardcoded
-  const hasCmsData = !loadingCms && cmsResources.length > 0;
+  const hasCmsData = cmsLoadedOnce || (!loadingCms && cmsResources.length > 0);
 
   const categories = hasCmsData
     ? [
         { id: 'all', name: 'All Resources', icon: <FaBookOpen /> },
-        ...cmsTypes.map(t => ({
-          id: String(t.id),
-          name: t.name,
-          icon: <FaTags />
-        }))
+        ...cmsTypes
+          // Hide promotions (shown as a banner instead) and any filter with nothing in it yet
+          .filter(t => t.shortForm !== 'Promotion' && (t.count === undefined || t.count > 0))
+          .map(t => ({
+            id: String(t.id),
+            name: t.name,
+            icon: <FaTags />
+          }))
       ]
     : [
         { id: 'all', name: 'All Resources', icon: <FaBookOpen /> },
@@ -665,24 +754,24 @@ Use our complimentary Website Growth Review to evaluate your funnel metrics and 
 
   const faqs = [
     {
-      question: 'What types of businesses does ScaleLink Alliance work with?',
-      answer: 'We partner with growing businesses, consultants, agencies, e-commerce brands, and professional service providers who want done-for-you digital systems, high-converting websites, marketing execution, and workflow automation.'
+      question: 'Are these guides free?',
+      answer: 'Yes. Every guide and article on this page is free to read, with no signup needed.'
     },
     {
-      question: 'Can I purchase a single service, or do I need a full package?',
-      answer: 'You can purchase individual standalone services (such as website maintenance, SEO, paid advertising, or CRM automation) or choose comprehensive end-to-end growth solutions depending on your immediate business priorities.'
+      question: 'Who are these resources for?',
+      answer: 'Owners and teams at small and growing businesses who want their website to bring in more enquiries, whether you are building a new site or improving the one you have.'
     },
     {
-      question: 'What is included in the complimentary Business Growth Review?',
-      answer: 'Our senior specialists evaluate your existing website, user journey, conversion flow, lead capture systems, and technical health to identify actionable opportunities to attract more clients and reduce operational friction.'
+      question: 'How often do you publish new resources?',
+      answer: 'We add new guides and articles regularly. Join the email list above to get each one when it comes out.'
     },
     {
-      question: 'How do project milestones and payments work?',
-      answer: 'Projects are structured around clearly defined scopes and milestone deliverables. Work is reviewed against agreed specifications, providing complete transparency, accountability, and confidence at every step.'
+      question: 'Can I get advice on my own website?',
+      answer: 'Yes. Request a free website review and our team will look at your site and tell you what is most likely holding back your enquiries.'
     },
     {
-      question: 'Do you work with existing websites, or only build from scratch?',
-      answer: 'Both. If you already have a website, our Scale Existing Website pathway focuses on optimization, speed, SEO, and automation. If you are starting fresh, our Start From Scratch pathway handles complete development from the ground up.'
+      question: 'Can I share or print a guide?',
+      answer: 'Yes. Each guide has share and print options, so you can pass it to your team or keep a copy.'
     }
   ];
 
@@ -738,17 +827,38 @@ Use our complimentary Website Growth Review to evaluate your funnel metrics and 
               transition={{ duration: 0.6 }}
             >
               <h1 className="text-4xl lg:text-5xl font-bold text-gray-900 mb-6">
-                Resources & Insights
+                Website &amp; Lead Generation Resources
               </h1>
               <p className="text-xl text-gray-600 mb-10 max-w-3xl mx-auto">
-                Tools, guides, and actionable frameworks to build, automate, and scale your business systems
+                Practical guides and articles to help your website bring in more enquiries and customers
               </p>
             </motion.div>
           </div>
         </div>
       </section>
 
+      {/* Current offer: slim banner, kept out of the reading list */}
+      {promo && (
+        <div className="bg-amber-50 border-y border-amber-200">
+          <div className="container mx-auto px-4">
+            <div className="max-w-6xl mx-auto py-3 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4 text-center sm:text-left">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-800">
+                <FaTag /> Current offer
+              </span>
+              <span className="text-sm text-gray-800 min-w-0">{promo.title}</span>
+              <Link
+                to={`/resources/${promo.slug || promo.id}`}
+                className="shrink-0 inline-flex items-center gap-1.5 text-sm font-semibold text-[#18264A] hover:text-emerald-700"
+              >
+                See the offer <FaArrowRight className="text-xs" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Featured Resource */}
+      {cmsFeatured && (
 <section className="relative py-12 md:py-16 bg-[#18264A] resource-hero text-white overflow-hidden">
   {/* Decorative background accents to match the detail page CTA */}
   <div className="absolute -top-24 -right-24 w-72 h-72 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none" />
@@ -761,33 +871,55 @@ Use our complimentary Website Growth Review to evaluate your funnel metrics and 
           <div className="mb-6 md:mb-0 md:mr-8 text-center md:text-left">
             <div className="inline-flex items-center px-4 py-1.5 bg-emerald-500/20 rounded-full mb-4 border border-emerald-400/30">
               <FaBookOpen className="mr-2 text-emerald-300" />
-              <span className="font-bold text-xs uppercase tracking-wider text-emerald-300">Featured Guide</span>
+              <span className="font-bold text-xs uppercase tracking-wider text-emerald-300">
+                Featured {cmsFeatured.type?.shortForm || 'Guide'}
+              </span>
             </div>
             <h2 className="text-2xl font-bold text-white mb-3">
-              {cmsFeatured ? cmsFeatured.title : 'The Ultimate Guide to Referral Networking'}
+              {cmsFeatured.title}
             </h2>
             <p className="text-slate-200 mb-4">
-              {cmsFeatured 
-                ? (cmsFeatured.plainTextSnippet || cmsFeatured.description) 
-                : 'Learn proven strategies to build a referral-based business and accelerate your growth.'}
+              {firstSentence(cmsFeatured.plainTextSnippet || cmsFeatured.description)}
             </p>
+            {calculateReadingTime(cmsFeatured.richHtmlContent) && (
+              <p className="text-sm text-slate-300 inline-flex items-center gap-1.5">
+                <FaClock /> {calculateReadingTime(cmsFeatured.richHtmlContent)} min read
+              </p>
+            )}
           </div>
           <Link
-            to={cmsFeatured ? `/resources/${cmsFeatured.slug || cmsFeatured.id}` : '/resources/1'}
+            to={`/resources/${cmsFeatured.slug || cmsFeatured.id}`}
             className="shrink-0 px-8 py-3.5 bg-white text-[#18264A] font-bold rounded-xl hover:bg-gray-100 hover:scale-105 transition-all shadow-md hover:shadow-lg whitespace-nowrap inline-flex items-center justify-center"
           >
-            Read Full Guide
+            Read the {(cmsFeatured.type?.shortForm || 'Guide').toLowerCase()}
           </Link>
         </div>
       </div>
     </div>
   </div>
 </section>
+      )}
 
       {/* Resource Categories */}
       <section className="py-12 bg-white">
         <div className="container mx-auto px-4">
           <div className="max-w-6xl mx-auto">
+            {/* Search */}
+            {hasCmsData && (
+              <div className="max-w-xl mx-auto mb-8 relative">
+                <label htmlFor="resource-search" className="sr-only">Search resources</label>
+                <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+                <input
+                  id="resource-search"
+                  type="search"
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
+                  placeholder="Search guides, e.g. SEO, conversion, automation"
+                  className="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#18264A]/30 focus:border-[#18264A] text-gray-900"
+                />
+              </div>
+            )}
+
             <div className="flex flex-wrap justify-center gap-4 mb-12">
               {categories.map((category) => (
                 <button
@@ -805,10 +937,25 @@ Use our complimentary Website Growth Review to evaluate your funnel metrics and 
               ))}
             </div>
 
+            {/* No results */}
+            {hasCmsData && !loadingCms && activeResourceList.length === 0 && (
+              <div className="text-center py-12">
+                <p className="text-gray-700 font-semibold mb-2">
+                  {searchQuery ? `Nothing matches “${searchQuery}” yet.` : 'Nothing here yet.'}
+                </p>
+                <p className="text-gray-500 text-sm">
+                  Try another word, or{' '}
+                  <Link to="/free-website-review" className="text-[#18264A] font-semibold underline">ask us about your website directly</Link>.
+                </p>
+              </div>
+            )}
+
             {/* Resources Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {activeResourceList.map((resource, index) => {
                 const targetSlug = resource.slug || resource.id;
+                const minutes = calculateReadingTime(resource.richHtmlContent);
+                const readLabel = minutes ? `${minutes} min read` : resource.readTime;
                 return (
                   <motion.div
                     key={resource.id || index}
@@ -820,13 +967,6 @@ Use our complimentary Website Growth Review to evaluate your funnel metrics and 
                       to={`/resources/${targetSlug}`}
                       className="group bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-200 flex flex-col h-full hover:-translate-y-1 block"
                     >
-                      {resource.isFeatured && (
-                        <div className="absolute top-4 left-4 z-10">
-                          <span className="px-3 py-1 bg-[#18264A] text-white text-xs font-semibold rounded-full shadow-sm">
-                            Featured
-                          </span>
-                        </div>
-                      )}
                       <div className="aspect-16/10 overflow-hidden bg-gray-100 relative">
                         <img 
                           src={resource.imageUrl || resource.image} 
@@ -836,17 +976,22 @@ Use our complimentary Website Growth Review to evaluate your funnel metrics and 
                       </div>
                       <div className="p-6 flex flex-col justify-between flex-1">
                         <div>
-                          <div className="flex justify-between items-start mb-3">
+                          <div className="flex justify-between items-center mb-3 gap-2">
                             <span className={`px-3 py-1 rounded-full text-xs font-semibold ${getTypeColor(resource)}`}>
                               {getTypeLabel(resource)}
                             </span>
+                            {readLabel && (
+                              <span className="inline-flex items-center gap-1 text-xs text-gray-500">
+                                <FaClock /> {readLabel}
+                              </span>
+                            )}
                           </div>
                           
                           <h3 className="text-xl font-bold text-gray-900 group-hover:text-[#18264A] transition-colors mb-3 line-clamp-2">
                             {resource.title}
                           </h3>
                           <p className="text-gray-600 text-sm mb-4 line-clamp-3 leading-relaxed">
-                            {resource.plainTextSnippet || resource.description}
+                            {firstSentence(resource.plainTextSnippet || resource.description)}
                           </p>
                         </div>
                         
@@ -855,7 +1000,7 @@ Use our complimentary Website Growth Review to evaluate your funnel metrics and 
                             {formatDate(resource.publishedDate || resource.date)}
                           </span>
                           <span className="inline-flex items-center space-x-2 text-[#18264A] group-hover:text-[#101c38] font-semibold text-sm">
-                            <span>View Resource</span>
+                            <span>Read</span>
                             <FaArrowRight className="text-xs group-hover:translate-x-1 transition-transform" />
                           </span>
                         </div>
@@ -876,6 +1021,7 @@ Use our complimentary Website Growth Review to evaluate your funnel metrics and 
                     window.scrollTo({ top: 400, behavior: 'smooth' });
                   }}
                   className="p-3 rounded-lg border border-gray-200 text-gray-500 hover:bg-slate-100 hover:text-[#18264A] disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                  aria-label="Previous page"
                 >
                   <FaChevronLeft />
                 </button>
@@ -904,30 +1050,87 @@ Use our complimentary Website Growth Review to evaluate your funnel metrics and 
                     window.scrollTo({ top: 400, behavior: 'smooth' });
                   }}
                   className="p-3 rounded-lg border border-gray-200 text-gray-500 hover:bg-slate-100 hover:text-[#18264A] disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                  aria-label="Next page"
                 >
                   <FaChevronRight />
                 </button>
               </div>
             )}
+
+            {/* Call to action after the list */}
+            <div className="mt-16 rounded-2xl bg-slate-50 border border-slate-200 p-8 md:p-10 flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
+              <div className="min-w-0">
+                <h2 className="text-2xl font-bold text-gray-900 mb-2">Not sure where to start?</h2>
+                <p className="text-gray-600 max-w-xl">
+                  Get a free review of your website and we'll point you to what's costing you enquiries.
+                </p>
+              </div>
+              <Link
+                to="/free-website-review"
+                className="shrink-0 px-7 py-3.5 bg-[#18264A] text-white font-bold rounded-xl hover:bg-[#101c38] transition-colors inline-flex items-center gap-2 whitespace-nowrap"
+              >
+                Get my free website review <FaArrowRight className="text-xs" />
+              </Link>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Discover More Insights (Archival Random Selection) */}
+      {/* Email signup */}
+      <section className="py-14 bg-[#18264A] text-white overflow-x-hidden">
+        <div className="container mx-auto px-4">
+          <div className="max-w-3xl mx-auto text-center">
+            <FaEnvelope className="mx-auto text-3xl text-emerald-300 mb-4" />
+            <h2 className="text-3xl font-bold mb-3">Get new guides by email</h2>
+            <p className="text-slate-200 mb-8">
+              Practical tips on getting more leads from your website. No spam, unsubscribe any time.
+            </p>
+            {signupState === 'done' ? (
+              <p className="text-emerald-300 font-semibold" role="status">{signupMessage}</p>
+            ) : (
+              <form onSubmit={handleSignup} className="flex flex-col sm:flex-row gap-3 max-w-xl mx-auto">
+                <label htmlFor="signup-email" className="sr-only">Email address</label>
+                <input
+                  id="signup-email"
+                  type="email"
+                  required
+                  value={signupEmail}
+                  onChange={(e) => setSignupEmail(e.target.value)}
+                  placeholder="you@yourbusiness.com"
+                  className="flex-1 min-w-0 px-4 py-3.5 rounded-xl text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                />
+                <button
+                  type="submit"
+                  disabled={signupState === 'sending'}
+                  className="px-7 py-3.5 bg-emerald-500 hover:bg-emerald-600 disabled:opacity-60 text-white font-bold rounded-xl transition-colors whitespace-nowrap"
+                >
+                  {signupState === 'sending' ? 'Subscribing…' : 'Subscribe'}
+                </button>
+              </form>
+            )}
+            {signupState === 'error' && (
+              <p className="mt-3 text-sm text-red-300" role="alert">{signupMessage}</p>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Start here: a fixed list so readers can find these again */}
+      {(hasCmsData ? startHere : documentResources.slice(0, 3)).length > 0 && (
       <section className="py-16 bg-gray-50">
         <div className="container mx-auto px-4">
           <div className="max-w-6xl mx-auto">
             <div className="text-center mb-12">
               <h2 className="text-3xl font-bold text-gray-900 mb-4">
-                Discover More Insights
+                Start here
               </h2>
               <p className="text-gray-600 max-w-2xl mx-auto">
-                Explore a rotating selection of high-value articles and guides from our extensive archives.
+                New to the resources? These three cover the basics of turning website visitors into customers.
               </p>
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {(hasCmsData ? archiveResources : documentResources.slice(0, 3)).map((resource, index) => {
+              {(hasCmsData ? startHere : documentResources.slice(0, 3)).map((resource, index) => {
                 const targetSlug = resource.slug || resource.id;
                 return (
                   <motion.div
@@ -959,7 +1162,7 @@ Use our complimentary Website Growth Review to evaluate your funnel metrics and 
                           {resource.title}
                         </h3>
                         <div className="mt-4 flex items-center text-emerald-400 font-semibold text-sm opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all">
-                          <span>Read Insight</span>
+                          <span>Read</span>
                           <FaArrowRight className="ml-2 w-3 h-3" />
                         </div>
                       </div>
@@ -971,13 +1174,14 @@ Use our complimentary Website Growth Review to evaluate your funnel metrics and 
           </div>
         </div>
       </section>
+      )}
 
       {/* FAQ Section */}
       <section className="py-16 bg-white">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto">
             <h2 className="text-3xl font-bold text-gray-900 mb-12 text-center">
-              Frequently Asked Questions
+              Questions about these resources
             </h2>
             
             <div className="space-y-6">
