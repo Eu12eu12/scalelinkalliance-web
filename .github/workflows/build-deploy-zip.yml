@@ -1,0 +1,56 @@
+# Builds a ready-to-upload deploy zip for Hostinger.
+#
+# Hostinger installs the server packages and runs `npm run build` (which is
+# skipped), so the zip must already contain the built React site in
+# Frontend/dist. This workflow builds it and packages everything.
+#
+# To deploy: open the latest run under the Actions tab, download the
+# "scalelink-deploy" artifact, and upload that zip in Hostinger (Redeploy).
+
+name: Build deploy zip
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Frontend/package-lock.json
+
+      - name: Build the React site
+        working-directory: Frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Check the build output
+        run: test -f Frontend/dist/index.html
+
+      - name: Stage files for Hostinger
+        run: |
+          mkdir -p ../deploy
+          rsync -a ./ ../deploy/ \
+            --exclude '.git' \
+            --exclude '.github' \
+            --exclude 'node_modules' \
+            --exclude 'Frontend/node_modules'
+          mv ../deploy ./deploy
+          test -f deploy/server.cjs
+          test -f deploy/Frontend/dist/index.html
+
+      - name: Upload deploy zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: scalelink-deploy
+          path: deploy/
+          include-hidden-files: true
+          retention-days: 30
