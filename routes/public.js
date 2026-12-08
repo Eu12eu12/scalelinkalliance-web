@@ -183,4 +183,45 @@ router.post('/service-request', async (req, res) => {
   }
 });
 
+// Public newsletter signup (Resources page)
+router.post('/subscribe', async (req, res) => {
+  try {
+    const email = (req.body.email || '').toString().trim().toLowerCase();
+    const firstName = (req.body.firstName || '').toString().trim().slice(0, 100);
+    const source = (req.body.source || 'resources_page').toString().slice(0, 50);
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
+      return res.status(400).json({ success: false, message: 'Please enter a valid email address.' });
+    }
+
+    const [subscriber, created] = await db.NewsletterSubscriber.findOrCreate({
+      where: { email },
+      defaults: { email, firstName, source, status: 'subscribed' }
+    });
+    if (!created && subscriber.status !== 'subscribed') {
+      await subscriber.update({ status: 'subscribed' });
+    }
+
+    if (created) {
+      const superAdmins = await db.AdminUser.findAll({ where: { role: 'super_admin' } });
+      for (const admin of superAdmins) {
+        await createNotification(
+          admin.email,
+          'newsletter_signup',
+          `New resources newsletter signup: ${email}`,
+          null,
+          'System',
+          { email, firstName, source }
+        );
+      }
+    }
+
+    // Same response whether new or existing, so the form does not reveal who is on the list
+    res.status(201).json({ success: true, message: 'You are subscribed.' });
+  } catch (err) {
+    console.error('❌ Error saving newsletter signup:', err);
+    res.status(500).json({ success: false, message: 'Something went wrong. Please try again.' });
+  }
+});
+
 module.exports = router;

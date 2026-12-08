@@ -157,6 +157,13 @@ const migrate = async () => {
           allowNull: true
         }, { transaction });
       }
+      if (!resourcesTable.audience) {
+        console.log('➕ Adding audience column to Resources...');
+        await queryInterface.addColumn('Resources', 'audience', {
+          type: db.Sequelize.STRING,
+          allowNull: true
+        }, { transaction });
+      }
     } catch (resErr) {
       console.warn('⚠️ Resources migration skipped (table might not exist yet):', resErr.message);
     }

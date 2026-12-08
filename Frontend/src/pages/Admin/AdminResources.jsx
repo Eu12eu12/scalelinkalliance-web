@@ -53,6 +53,7 @@ const AdminResources = () => {
     plainTextSnippet: '', 
     imageUrl: '', 
     author: 'ScaleLink Alliance', 
+    audience: '',
     isFeatured: false,
     status: 'published',
     publishedDate: new Date().toISOString().split('T')[0]
@@ -126,6 +127,7 @@ const AdminResources = () => {
       plainTextSnippet: '', 
       imageUrl: '', 
       author: 'ScaleLink Alliance', 
+      audience: '',
       isFeatured: false,
       status: 'published',
       publishedDate: new Date().toISOString().split('T')[0]
@@ -145,6 +147,7 @@ const AdminResources = () => {
       plainTextSnippet: res.plainTextSnippet || '', 
       imageUrl: res.imageUrl || '', 
       author: res.author || 'ScaleLink Alliance', 
+      audience: res.audience || '',
       isFeatured: res.isFeatured || false,
       status: res.status || 'published',
       publishedDate: res.publishedDate ? new Date(res.publishedDate).toISOString().split('T')[0] : new Date().toISOString().split('T')[0]
@@ -606,6 +609,23 @@ const AdminResources = () => {
                         className="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all shadow-sm"
                       />
                     </div>
+                    <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5 mt-4">Audience (shown on card)</label>
+                    <input
+                      type="text"
+                      list="audience-options"
+                      value={formData.audience || ''}
+                      onChange={e => setFormData({ ...formData, audience: e.target.value })}
+                      placeholder="e.g. For service businesses"
+                      maxLength={60}
+                      className="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all shadow-sm"
+                    />
+                    <datalist id="audience-options">
+                      <option value="For all small businesses" />
+                      <option value="For service businesses" />
+                      <option value="For online stores" />
+                      <option value="For businesses planning a new website" />
+                    </datalist>
+                    <p className="text-[10px] text-slate-400 mt-1 px-1">Optional. Leave empty to show reading time only.</p>
                   </div>
                 </div>
 

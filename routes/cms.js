@@ -401,9 +401,28 @@ router.get('/dashboard/stats', authMiddleware, enforceProfileComplete, async (re
 router.get('/resource-types', async (req, res) => {
   try {
     const types = await db.ResourceType.findAll();
+    // Optional: ?withCounts=1 adds the number of published resources per type,
+    // so the public page can hide empty filters.
+    if (req.query.withCounts) {
+      const counts = await db.Resource.findAll({
+        where: { status: 'published' },
+        attributes: ['typeId', [db.sequelize.fn('COUNT', db.sequelize.col('id')), 'count']],
+        group: ['typeId'],
+        raw: true
+      });
+      const byType = Object.fromEntries(counts.map(c => [String(c.typeId), Number(c.count)]));
+      return res.json(types.map(t => ({ ...t.toJSON(), count: byType[String(t.id)] || 0 })));
+    }
     res.json(types);
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
+
+// Promotional resource types (shortForm "Promotion") are ads, not reading material.
+// The public list, featured slot and archive leave them out; /resources/promotion serves them.
+const getPromotionTypeIds = async () => {
+  const types = await db.ResourceType.findAll({ where: { shortForm: 'Promotion' }, attributes: ['id'] });
+  return types.map(t => t.id);
+};
 
 router.post('/resource-types', authMiddleware, restrictTo('super_admin', 'admin'), async (req, res) => {
   try {
@@ -458,10 +477,22 @@ router.get('/resources', async (req, res) => {
     const limit = parseInt(req.query.limit) || 9;
     const offset = (page - 1) * limit;
     const typeId = req.query.category; // Optional category filter
+    const q = (req.query.q || '').toString().trim().slice(0, 100); // Optional search text
 
     const where = { status: 'published' };
     if (typeId && typeId !== 'all') {
       where.typeId = typeId;
+    }
+    // ?excludePromotions=1 leaves promotional offers out of the reading list
+    if (req.query.excludePromotions && !(typeId && typeId !== 'all')) {
+      const promoIds = await getPromotionTypeIds();
+      if (promoIds.length) where.typeId = { [Op.notIn]: promoIds };
+    }
+    if (q) {
+      where[Op.or] = [
+        { title: { [Op.like]: `%${q}%` } },
+        { plainTextSnippet: { [Op.like]: `%${q}%` } }
+      ];
     }
 
     const { count, rows } = await db.Resource.findAndCountAll({
@@ -545,12 +576,31 @@ router.get('/resources/by-slug/:slugOrId', async (req, res) => {
 // Get the single featured resource (public)
 router.get('/resources/featured', async (req, res) => {
   try {
+    const promoIds = await getPromotionTypeIds();
     const featured = await db.Resource.findOne({
-      where: { status: 'published', isFeatured: true },
+      where: {
+        status: 'published',
+        isFeatured: true,
+        ...(promoIds.length ? { typeId: { [Op.notIn]: promoIds } } : {})
+      },
       include: [{ model: db.ResourceType, as: 'type' }],
       order: [['publishedDate', 'DESC']]
     });
     res.json(featured);
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+// Latest published promotional offer, for the slim banner on the Resources page (public)
+router.get('/resources/promotion', async (req, res) => {
+  try {
+    const promoIds = await getPromotionTypeIds();
+    if (!promoIds.length) return res.json(null);
+    const promo = await db.Resource.findOne({
+      where: { status: 'published', typeId: { [Op.in]: promoIds } },
+      attributes: ['id', 'title', 'slug', 'plainTextSnippet', 'publishedDate'],
+      order: [['publishedDate', 'DESC']]
+    });
+    res.json(promo);
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 

@@ -37,6 +37,7 @@ const Lead = require('./Lead')(sequelize);
 const Service = require('./Service')(sequelize);
 const HolidayPromotion = require('./HolidayPromotion')(sequelize);
 const PromotionAuditLog = require('./PromotionAuditLog')(sequelize);
+const NewsletterSubscriber = require('./NewsletterSubscriber')(sequelize);
 
 // Associations Configuration
 Resource.belongsTo(ResourceType, { foreignKey: 'typeId', as: 'type' });
@@ -76,7 +77,8 @@ const db = {
   Lead,
   Service,
   HolidayPromotion,
-  PromotionAuditLog
+  PromotionAuditLog,
+  NewsletterSubscriber
 };
 
 module.exports = db;
