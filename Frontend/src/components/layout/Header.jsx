@@ -312,7 +312,7 @@ const Header = () => {
   return (
     <header className="sticky top-0 z-50 bg-white shadow-md">
       <HolidayAnnouncementBanner />
-      <nav className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
+      <nav className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-4 xl:px-8">
         <div className="flex justify-between items-center h-16 sm:h-20">
           {/* Logo */}
           <Link to="/" className="flex items-center shrink-0">
@@ -334,10 +334,10 @@ const Header = () => {
           </Link>
 
           {/* Desktop Nav */}
-          <div className="hidden lg:flex items-center space-x-1">
+          <div className="hidden lg:flex items-center space-x-0.5 xl:space-x-1 min-w-0">
             <Link
               to="/"
-              className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
+              className={`px-2 xl:px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
                 isActive('/') ? 'text-[#18264A] bg-slate-100 font-bold' : 'text-gray-700 hover:text-[#18264A] hover:bg-slate-50'
               }`}
             >
@@ -349,11 +349,11 @@ const Header = () => {
               onMouseEnter={() => handleMouseEnter('services')}
               onMouseLeave={handleMouseLeave}
             >
-              <button className={`flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
+              <button className={`flex items-center gap-1 px-2 xl:px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
                 isActive('/services') ? 'text-[#18264A] bg-slate-100 font-bold' : 'text-gray-700 hover:text-[#18264A] hover:bg-slate-50'
               }`}>
                 Services
-                <span className="ml-1 px-1.5 py-0.5 text-[9px] font-bold uppercase bg-red-500 text-white rounded-full">NEW</span>
+                <span className="hidden xl:inline ml-1 px-1.5 py-0.5 text-[9px] font-bold uppercase bg-red-500 text-white rounded-full">NEW</span>
                 <FaChevronDown className={`text-xs transition-transform ${openDropdown === 'services' ? 'rotate-180' : ''}`} />
               </button>
               <AnimatePresence>
@@ -365,7 +365,7 @@ const Header = () => {
 
             <Link
               to="/how-it-works"
-              className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
+              className={`px-2 xl:px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
                 isActive('/how-it-works') ? 'text-[#18264A] bg-slate-100 font-bold' : 'text-gray-700 hover:text-[#18264A] hover:bg-slate-50'
               }`}
             >
@@ -374,27 +374,27 @@ const Header = () => {
 
             <Link
               to="/build-from-scratch"
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
+              className={`flex items-center gap-1.5 px-2 xl:px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
                 isActive('/build-from-scratch') ? 'text-[#18264A] bg-slate-100 font-bold' : 'text-gray-700 hover:text-[#18264A] hover:bg-slate-50'
               }`}
             >
-              <FaDesktop className="text-xs text-[#18264A]" />
+              <FaDesktop className="hidden xl:inline text-xs text-[#18264A]" />
               Build From Scratch
             </Link>
 
             <Link
               to="/scale-existing-website"
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
+              className={`flex items-center gap-1.5 px-2 xl:px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
                 isActive('/scale-existing-website') ? 'text-[#18264A] bg-slate-100 font-bold' : 'text-gray-700 hover:text-[#18264A] hover:bg-slate-50'
               }`}
             >
-              <FaChartLine className="text-xs text-[#18264A]" />
+              <FaChartLine className="hidden xl:inline text-xs text-[#18264A]" />
               Scale Existing
             </Link>
 
             <Link
               to="/about"
-              className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
+              className={`px-2 xl:px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
                 isActive('/about') ? 'text-[#18264A] bg-slate-100 font-bold' : 'text-gray-700 hover:text-[#18264A] hover:bg-slate-50'
               }`}
             >
@@ -406,7 +406,7 @@ const Header = () => {
               onMouseEnter={() => handleMouseEnter('more')}
               onMouseLeave={handleMouseLeave}
             >
-              <button className="flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium text-gray-700 hover:text-[#18264A] hover:bg-slate-50 transition-colors whitespace-nowrap">
+              <button className="flex items-center gap-1 px-2 xl:px-3 py-2 rounded-lg text-sm font-medium text-gray-700 hover:text-[#18264A] hover:bg-slate-50 transition-colors whitespace-nowrap">
                 More
                 <FaChevronDown className={`text-xs transition-transform ${openDropdown === 'more' ? 'rotate-180' : ''}`} />
               </button>
@@ -419,19 +419,19 @@ const Header = () => {
           </div>
 
           {/* CTA Buttons */}
-          <div className="hidden lg:flex items-center gap-2 ml-4 shrink-0">
+          <div className="hidden lg:flex items-center gap-2 ml-2 xl:ml-4 shrink-0">
             <Link
               to="/services"
-              className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-[#18264A] text-white hover:bg-[#101c38] shadow-md hover:shadow-lg transition-all whitespace-nowrap"
+              className="hidden 2xl:flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-[#18264A] text-white hover:bg-[#101c38] shadow-md hover:shadow-lg transition-all whitespace-nowrap"
             >
               <FaBriefcase />
               Explore Services
             </Link>
             <Link
               to="/free-website-review"
-              className="flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-lg text-sm font-bold bg-gradient-to-r from-amber-400 to-amber-500 text-gray-900 hover:from-amber-500 hover:to-amber-600 shadow-lg shadow-amber-400/30 hover:scale-105 transition-all whitespace-nowrap"
+              className="flex items-center gap-2 px-4 xl:px-5 py-2 sm:py-2.5 rounded-lg text-sm font-bold bg-gradient-to-r from-amber-400 to-amber-500 text-gray-900 hover:from-amber-500 hover:to-amber-600 shadow-lg shadow-amber-400/30 hover:scale-105 transition-all whitespace-nowrap"
             >
-              <FaStar className="text-sm" />
+              <FaStar className="hidden xl:inline text-sm" />
               <span className="hidden sm:inline">Free Website Review</span>
               <span className="sm:hidden">Review</span>
             </Link>
