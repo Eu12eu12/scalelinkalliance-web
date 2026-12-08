@@ -43,6 +43,11 @@ module.exports = (sequelize) => {
       type: DataTypes.BOOLEAN,
       defaultValue: false,
     },
+    // Who the piece is for, shown on the card, e.g. "For service businesses"
+    audience: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
     author: {
       type: DataTypes.STRING,
       allowNull: true,
