@@ -30,6 +30,7 @@ const SITEMAP_SECTIONS = [
       { label: 'Scale What Already Exists', to: '/scale-existing-website', slug: '/scale-existing-website' },
       { label: 'Standalone Services', to: '/services', slug: '/services' },
       { label: 'Free Website Review', to: '/free-website-review', slug: '/free-website-review' },
+      { label: 'Free AI Automation Assessment', to: '/free-ai-assessment', slug: '/free-ai-assessment' },
     ],
   },
   {

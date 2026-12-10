@@ -85,6 +85,13 @@ const NOTIFICATION_CONFIG = {
     textColor: 'text-amber-600',
     badgeColor: 'bg-amber-100 text-amber-700',
     label: 'WEBSITE REVIEW'
+  },
+  ai_assessment_request: { 
+    icon: FaFileAlt, 
+    bgColor: 'bg-emerald-100', 
+    textColor: 'text-emerald-600',
+    badgeColor: 'bg-emerald-100 text-emerald-700',
+    label: 'AI ASSESSMENT'
   }
 };
 
@@ -147,6 +154,7 @@ const isWebsiteReviewNotification = (notification) => {
 };
 
 const getNotificationConfig = (type, notification = null) => {
+  if (type === 'ai_assessment_request') return NOTIFICATION_CONFIG.ai_assessment_request;
   if (notification && isWebsiteReviewNotification(notification)) {
     return NOTIFICATION_CONFIG.website_review_request;
   }
@@ -412,6 +420,7 @@ const Notifications = () => {
         setActiveLead({
           clientName: `${lead.firstName || ''} ${lead.lastName || ''}`.trim() || reviewData.clientName,
           clientEmail: lead.email || reviewData.clientEmail,
+          clientPhone: lead.phone || '',
           company: lead.businessName || reviewData.company,
           websiteUrl: lead.websiteUrl || reviewData.websiteUrl,
           businessDescription: lead.message || reviewData.businessDescription,
@@ -967,6 +976,12 @@ const Notifications = () => {
                     <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Client Email</label>
                     <p className="text-lg font-bold text-slate-800 mt-1">{sanitizeContent(activeLead.clientEmail || 'N/A')}</p>
                   </div>
+                  {activeLead.clientPhone && (
+                    <div>
+                      <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Phone</label>
+                      <p className="text-lg font-bold text-slate-800 mt-1">{activeLead.clientPhone}</p>
+                    </div>
+                  )}
                   <div>
                     <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Company</label>
                     <p className="text-lg font-bold text-slate-800 mt-1">{sanitizeContent(activeLead.company || 'N/A')}</p>

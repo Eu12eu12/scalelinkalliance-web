@@ -12,6 +12,7 @@ import {
 } from 'react-icons/fa';
 import ChapterCard from '../components/sections/ChapterCard';
 import FreeWebsiteReviewSection from '../components/sections/FreeWebsiteReviewSection';
+import AIAssessmentSection from '../components/sections/AIAssessmentSection';
 import HolidayHeroSection from '../components/promotions/HolidayHeroSection';
 
 const HomePage = () => {
@@ -316,6 +317,9 @@ const HomePage = () => {
 
       {/* 🎁 HOLIDAY PROMOTION HERO SECTION */}
       <HolidayHeroSection />
+
+      {/* 🤖 FREE AI AUTOMATION ASSESSMENT */}
+      <AIAssessmentSection />
 
       {/* 🎯 SECTION 2: CHOOSE YOUR STARTING POINT */}
       <section className="py-20 bg-white">

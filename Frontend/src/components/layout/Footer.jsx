@@ -19,6 +19,7 @@ const Footer = () => {
     secondary: [
       { name: 'Business Partners', href: '/business-partners' },
       { name: 'Free Website Review', href: '/free-website-review' },
+      { name: 'Free AI Assessment', href: '/free-ai-assessment' },
       { name: 'Service Request', href: '/request-service' },
       { name: 'Privacy Policy', href: '/legal?tab=privacy' },
       { name: 'Terms of Service', href: '/legal?tab=terms' },

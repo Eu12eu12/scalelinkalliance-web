@@ -47,7 +47,7 @@ const STATIC_SPA_ROUTES = new Set([
   '/', '/how-it-works', '/chapters', '/membership', '/services', '/services/guide-by-problem',
   '/request-service', '/become-director', '/about', '/resources', '/contact', '/legal', '/faq',
   '/verify-email', '/build-from-scratch', '/scale-existing-website', '/scale-existing',
-  '/payment-success', '/free-website-review', '/sitemap', '/holiday-offer', '/business-partners',
+  '/payment-success', '/free-website-review', '/free-ai-assessment', '/sitemap', '/holiday-offer', '/business-partners',
   '/hub', '/hub/login', '/hub/complete-profile', '/hub/services', '/hub/resources', '/hub/categories',
   '/hub/promotions', '/hub/settings', '/hub/partners', '/hub/notice-board', '/hub/quotes',
   '/hub/work-history', '/hub/notifications', '/hub/reports', '/hub/reviews'
@@ -278,6 +278,7 @@ async function buildLlmsTxt({ db, registry }) {
     line('/build-from-scratch'),
     line('/scale-existing-website'),
     line('/free-website-review'),
+    line('/free-ai-assessment'),
     '',
     '## Services',
     '',
@@ -392,7 +393,7 @@ async function buildPageMarkdown({ db, registry }, cleanPath) {
       }
     }
     parts.push('', '## Ways to start', '');
-    ['/build-from-scratch', '/scale-existing-website', '/free-website-review', '/how-it-works'].forEach((p) =>
+    ['/build-from-scratch', '/scale-existing-website', '/free-website-review', '/free-ai-assessment', '/how-it-works'].forEach((p) =>
       parts.push(`- [${registry[p].h1}](${mdUrl(p)}): ${registry[p].summary}`)
     );
     parts.push('', contactMarkdown());

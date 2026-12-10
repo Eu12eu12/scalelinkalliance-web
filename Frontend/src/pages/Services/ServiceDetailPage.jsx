@@ -1089,6 +1089,9 @@ const ServiceDetailPage = () => {
                       <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-600"><FaSyncAlt className="text-gray-400 shrink-0" /><span>Unlimited revisions</span></div>
                     </div>
                     <Link to="/request-service?service=ai-automation&step=2" className="block w-full py-2.5 sm:py-3 px-4 bg-[#18264A] text-white font-bold rounded-xl text-center hover:bg-[#101c38] transition-colors shadow-md text-sm sm:text-base">Request AI Custom Quote</Link>
+                    {serviceSlug === 'ai-automation' && (
+                      <Link to="/free-ai-assessment" className="block w-full mt-2 sm:mt-3 py-2.5 sm:py-3 px-4 bg-emerald-600 text-white font-bold rounded-xl text-center hover:bg-emerald-700 transition-colors text-sm sm:text-base">Get a Free AI Assessment</Link>
+                    )}
                     <Link to="/contact" className="block w-full mt-2 sm:mt-3 py-2.5 sm:py-3 px-4 border-2 border-gray-300 text-gray-700 font-semibold rounded-lg text-center hover:bg-gray-50 transition-colors text-sm sm:text-base">Contact Me</Link>
                     <div className="mt-3 sm:mt-4 text-center"><p className="text-[10px] sm:text-xs text-gray-400">Need flexibility? <Link to="/contact" className="text-[#18264A] font-bold hover:text-emerald-700">Hire by the hour</Link></p></div>
                   </>
