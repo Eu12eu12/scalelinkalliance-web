@@ -105,6 +105,76 @@ router.post('/website-review', async (req, res) => {
   }
 });
 
+// POST /api/leads/ai-assessment — free AI automation assessment requests.
+// Stored as a service_request lead (told apart by leadSource) so no database change is needed.
+router.post('/ai-assessment', async (req, res) => {
+  try {
+    const text = (value, max = 255) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
+    const firstName = text(req.body.firstName);
+    const lastName = text(req.body.lastName);
+    const businessName = text(req.body.businessName);
+    const email = text(req.body.email);
+    const phone = text(req.body.phone);
+    const message = text(req.body.message, 5000);
+    let websiteUrl = text(req.body.websiteUrl, 240);
+    if (websiteUrl && !/^https?:\/\//i.test(websiteUrl)) websiteUrl = `https://${websiteUrl}`;
+
+    if (!firstName || !lastName || !businessName || !phone || !/^\S+@\S+\.\S+$/.test(email)) {
+      return res.status(400).json({
+        success: false,
+        message: 'First name, last name, business name, phone and a valid email are required.'
+      });
+    }
+    if (req.body.agreeToContact !== true) {
+      return res.status(400).json({ success: false, message: 'Please agree to be contacted.' });
+    }
+
+    const lead = await db.Lead.create({
+      leadType: 'service_request',
+      leadSource: 'ai_automation_assessment',
+      firstName,
+      lastName,
+      businessName,
+      websiteUrl,
+      email,
+      phone,
+      message,
+      agreeToContact: true,
+      dateSubmitted: new Date()
+    });
+
+    // Notify Super Admins in-app, same as website review requests
+    try {
+      const superAdmins = await db.AdminUser.findAll({ where: { role: 'super_admin' } });
+      for (const admin of superAdmins) {
+        await db.NoticeBoardNotification.create({
+          sentTo: admin.email,
+          type: 'ai_assessment_request',
+          message: `New Free AI Automation Assessment request: ${firstName} ${lastName} (${businessName})`,
+          fromUser: 'System',
+          metadata: {
+            leadId: lead.id,
+            clientName: `${firstName} ${lastName}`,
+            clientEmail: email,
+            company: businessName,
+            websiteUrl: websiteUrl || 'N/A',
+            businessDescription: message || 'AI automation assessment request',
+            status: 'pending'
+          },
+          isRead: false
+        });
+      }
+    } catch (notifyErr) {
+      console.error('❌ Failed to notify admins of new AI assessment lead:', notifyErr);
+    }
+
+    res.status(201).json({ success: true, message: 'Request received' });
+  } catch (error) {
+    console.error('❌ Error creating AI assessment lead:', error);
+    res.status(500).json({ success: false, message: 'Something went wrong. Please try again.' });
+  }
+});
+
 // POST /api/leads/send-confirmation
 router.post('/send-confirmation', async (req, res) => {
   try {

@@ -872,6 +872,13 @@ const SEO_REGISTRY = {
     h1: 'Free Website & Business Systems Review',
     summary: 'Request a comprehensive, zero-obligation technical and conversion review of your current business website.'
   },
+  '/free-ai-assessment': {
+    title: 'Free AI Automation Assessment | ScaleLink Alliance',
+    description: 'Request a free AI automation assessment and see where your business could respond faster, follow up automatically and miss fewer opportunities.',
+    canonical: 'https://www.scalelinkalliance.com/free-ai-assessment',
+    h1: 'Free AI Automation Assessment',
+    summary: 'Find out which calls, inquiries, bookings and follow-ups your business could handle automatically, free and with no obligation.'
+  },
   '/business-partners': {
     title: 'Business Growth Partner Network | ScaleLink Alliance',
     description: 'Explore verified business partners, strategic collaborations, qualified referrals, and reciprocal growth opportunities within the ScaleLink Alliance network.',
@@ -1030,6 +1037,7 @@ app.get('/sitemap.xml', async (req, res) => {
       { loc: `${baseUrl}/services/photography`, priority: '0.75', changefreq: 'monthly' },
       { loc: `${baseUrl}/services/virtual-assistant`, priority: '0.75', changefreq: 'monthly' },
       { loc: `${baseUrl}/free-website-review`, priority: '0.85', changefreq: 'monthly' },
+      { loc: `${baseUrl}/free-ai-assessment`, priority: '0.85', changefreq: 'monthly' },
       { loc: `${baseUrl}/business-partners`, priority: '0.80', changefreq: 'weekly' },
       { loc: `${baseUrl}/about`, priority: '0.80', changefreq: 'monthly' },
       { loc: `${baseUrl}/resources`, priority: '0.80', changefreq: 'weekly' },

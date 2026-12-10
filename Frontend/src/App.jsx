@@ -48,6 +48,7 @@ import BusinessPartnersPage from './pages/BusinessPartnersPage';
 import ProtectedRoute from './components/ProtectedRoute';
 import PaymentSuccessPage from './pages/PaymentSuccessPage';
 import FreeWebsiteReview from './pages/FreeWebsiteReview';
+import FreeAIAssessment from './pages/FreeAIAssessment';
 import AdminReviewDashboard from './pages/Admin/AdminReviewDashboard';
 import MyReviewResults from './pages/MyReviewResults';
 import Sitemap from './pages/Sitemap';
@@ -88,6 +89,7 @@ function AppContent() {
               <Route path="/scale-existing" element={<Navigate to="/scale-existing-website" replace />} />
               <Route path="/payment-success" element={<PaymentSuccessPage />} />
               <Route path="/free-website-review" element={<FreeWebsiteReview />} />
+              <Route path="/free-ai-assessment" element={<FreeAIAssessment />} />
               <Route path="/my-review/:leadId" element={<MyReviewResults />} />
               <Route path="/sitemap" element={<Sitemap />} />
               <Route path="/holiday-offer" element={<HolidayOfferPage />} />
