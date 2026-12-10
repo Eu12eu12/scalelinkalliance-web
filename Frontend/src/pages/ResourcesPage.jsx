@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import ResourceVideos from '../components/sections/ResourceVideos';
 import { FaFileAlt, FaNetworkWired, FaHandshake, FaChartLine, FaDownload, FaVideo, FaBookOpen, FaCalculator, FaArrowRight, FaTimes, FaChevronLeft, FaChevronRight, FaShareAlt, FaPrint, FaTags, FaCalendarAlt, FaSearch, FaEnvelope, FaClock, FaTag } from 'react-icons/fa';
 
 // Helper to format dates to "Month DD, YYYY"
@@ -899,6 +900,8 @@ Use our complimentary Website Growth Review to evaluate your funnel metrics and 
   </div>
 </section>
       )}
+
+      <ResourceVideos />
 
       {/* Resource Categories */}
       <section className="py-12 bg-white">
