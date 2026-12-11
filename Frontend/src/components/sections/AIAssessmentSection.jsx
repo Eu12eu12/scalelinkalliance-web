@@ -1,13 +1,19 @@
-// Homepage offer: free AI automation assessment
+// Homepage offer: free AI automation assessment, with online booking
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { FaArrowRight, FaCalendarCheck, FaCommentDots, FaFileInvoiceDollar, FaRobot } from 'react-icons/fa';
+import BookingScheduler from '../booking/BookingScheduler';
 
 const EXAMPLES = [
   { icon: <FaCommentDots />, title: 'Missed call?', text: 'A text goes out automatically.' },
   { icon: <FaCalendarCheck />, title: 'New inquiry?', text: 'They get a reply and can book online.' },
   { icon: <FaFileInvoiceDollar />, title: 'Quote sent?', text: 'The follow-up happens on its own.' }
 ];
+
+const scrollToBooking = (e) => {
+  const el = document.getElementById('book-assessment');
+  if (el) { e.preventDefault(); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+};
 
 const AIAssessmentSection = () => (
   <section aria-labelledby="ai-assessment-heading" className="py-16 bg-[#18264A] text-white">
@@ -23,12 +29,21 @@ const AIAssessmentSection = () => (
           <p className="text-lg text-white/85 mb-8 leading-relaxed">
             Find out which calls, inquiries and follow-ups your business could handle automatically. It's free, with no obligation.
           </p>
-          <Link
-            to="/free-ai-assessment"
-            className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-8 py-4 bg-emerald-500 hover:bg-emerald-400 text-[#0b1530] font-bold rounded-xl transition-colors shadow-lg"
-          >
-            Get My Free Assessment <FaArrowRight />
-          </Link>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <a
+              href="#book-assessment"
+              onClick={scrollToBooking}
+              className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-emerald-500 hover:bg-emerald-400 text-[#0b1530] font-bold rounded-xl transition-colors shadow-lg"
+            >
+              <FaCalendarCheck /> Book a Free Call
+            </a>
+            <Link
+              to="/free-ai-assessment"
+              className="inline-flex items-center justify-center gap-2 px-6 py-4 border border-white/30 hover:bg-white/10 text-white font-semibold rounded-xl transition-colors"
+            >
+              Or have us contact you <FaArrowRight />
+            </Link>
+          </div>
         </div>
         <ul className="space-y-4">
           {EXAMPLES.map(({ icon, title, text }) => (
@@ -41,6 +56,10 @@ const AIAssessmentSection = () => (
             </li>
           ))}
         </ul>
+      </div>
+
+      <div id="book-assessment" className="max-w-3xl mx-auto mt-12" style={{ scrollMarginTop: '96px' }}>
+        <BookingScheduler title="Pick a time for your free 30-minute assessment call" />
       </div>
     </div>
   </section>

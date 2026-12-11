@@ -1,5 +1,5 @@
 // src/pages/ResourcesPage.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import ResourceVideos from '../components/sections/ResourceVideos';
@@ -366,6 +366,14 @@ const ResourcesPage = () => {
   // Search (debounced)
   const [searchInput, setSearchInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
+  const [totalCount, setTotalCount] = useState(0);
+  const resultsRef = useRef(null);
+  const runSearchNow = () => {
+    setSearchQuery(searchInput.trim());
+    setPage(1);
+    resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  const clearSearch = () => { setSearchInput(''); setSearchQuery(''); setPage(1); };
   useEffect(() => {
     const t = setTimeout(() => {
       setSearchQuery(searchInput.trim());
@@ -437,17 +445,21 @@ const ResourcesPage = () => {
     });
     if (searchQuery) params.set('q', searchQuery);
 
-    fetch(`/api/cms/resources?${params.toString()}`)
+    // Cancel the previous request so an older, slower answer can't overwrite newer results
+    const controller = new AbortController();
+    fetch(`/api/cms/resources?${params.toString()}`, { signal: controller.signal })
       .then(r => r.json())
-      .catch(() => ({ resources: [] }))
       .then((data) => {
         if (data.resources) {
           setCmsResources(data.resources);
           setTotalPages(data.totalPages || 1);
+          setTotalCount(data.totalCount ?? data.resources.length);
           if (data.resources.length > 0 || searchQuery || activeCategory !== 'all') setCmsLoadedOnce(true);
         }
+        setLoadingCms(false);
       })
-      .finally(() => setLoadingCms(false));
+      .catch((err) => { if (err.name !== 'AbortError') setLoadingCms(false); });
+    return () => controller.abort();
   }, [page, activeCategory, searchQuery]);
 
   // Reset page when category changes
@@ -909,17 +921,38 @@ Use our complimentary Website Growth Review to evaluate your funnel metrics and 
           <div className="max-w-6xl mx-auto">
             {/* Search */}
             {hasCmsData && (
-              <div className="max-w-xl mx-auto mb-8 relative">
-                <label htmlFor="resource-search" className="sr-only">Search resources</label>
-                <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
-                <input
-                  id="resource-search"
-                  type="search"
-                  value={searchInput}
-                  onChange={(e) => setSearchInput(e.target.value)}
-                  placeholder="Search guides, e.g. SEO, conversion, automation"
-                  className="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#18264A]/30 focus:border-[#18264A] text-gray-900"
-                />
+              <div className="max-w-xl mx-auto mb-8" ref={resultsRef} style={{ scrollMarginTop: '96px' }}>
+                <form
+                  role="search"
+                  className="relative"
+                  onSubmit={(e) => { e.preventDefault(); e.currentTarget.querySelector('input')?.blur(); runSearchNow(); }}
+                >
+                  <label htmlFor="resource-search" className="sr-only">Search resources</label>
+                  <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+                  <input
+                    id="resource-search"
+                    type="search"
+                    enterKeyHint="search"
+                    value={searchInput}
+                    onChange={(e) => setSearchInput(e.target.value)}
+                    placeholder="Search guides, e.g. SEO, conversion, automation"
+                    className="w-full pl-11 pr-24 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#18264A]/30 focus:border-[#18264A] text-gray-900"
+                  />
+                  <button
+                    type="submit"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 px-4 py-2 rounded-lg bg-[#18264A] text-white text-sm font-semibold hover:bg-[#22346a]"
+                  >
+                    Search
+                  </button>
+                </form>
+                <p className="text-sm text-gray-600 mt-3 text-center min-h-[1.25rem]" aria-live="polite">
+                  {searchQuery && (loadingCms
+                    ? 'Searching…'
+                    : <>
+                        {totalCount === 1 ? '1 result' : `${totalCount} results`} for “{searchQuery}”{' · '}
+                        <button type="button" onClick={clearSearch} className="text-[#18264A] font-semibold underline">Clear search</button>
+                      </>)}
+                </p>
               </div>
             )}
 

@@ -390,6 +390,7 @@ app.use('/api/public/promotions', require('./routes/promotions'));
 app.use('/api/public', require('./routes/public'));
 app.use('/api/portal', require('./routes/clientPortal'));
 app.use('/api/leads', require('./routes/leads'));
+app.use('/api/bookings', require('./routes/bookings'));
 app.use('/api/reviews', require('./routes/reviews'));
 
 // File upload endpoint

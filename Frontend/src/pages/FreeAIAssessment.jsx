@@ -5,6 +5,7 @@ import { FaCheckCircle, FaRobot } from 'react-icons/fa';
 import axios from 'axios';
 import PhoneInput, { isValidPhoneNumber } from 'react-phone-number-input';
 import 'react-phone-number-input/style.css';
+import BookingScheduler from '../components/booking/BookingScheduler';
 
 const ASSESSMENT_ITEMS = [
   'Missed calls and how quickly you reply',
@@ -158,7 +159,14 @@ const FreeAIAssessment = () => {
           </p>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-8 md:gap-10 items-start">
+        <div id="book-assessment" className="max-w-3xl mx-auto mb-12" style={{ scrollMarginTop: '96px' }}>
+          <BookingScheduler title="Book your free 30-minute call now" />
+          <p className="text-center text-gray-600 mt-4">
+            None of these times work? <a href="#request-form" className="text-[#18264A] font-semibold underline">Send a request</a> and we'll find a time with you.
+          </p>
+        </div>
+
+        <div id="request-form" className="grid md:grid-cols-2 gap-8 md:gap-10 items-start" style={{ scrollMarginTop: '96px' }}>
           <div className="bg-white rounded-2xl shadow-xl p-6 md:p-8 border border-gray-100 order-2 md:order-1">
             <h2 className="text-xl font-bold text-gray-900 mb-4">What we'll look at</h2>
             <ul className="space-y-3">
