@@ -56,7 +56,8 @@ const STATIC_SPA_ROUTES = new Set([
 const PARAM_SPA_ROUTES = [
   /^\/chapters\/[^/]+$/,
   /^\/track-job\/[^/]+$/,
-  /^\/my-review\/[^/]+$/
+  /^\/my-review\/[^/]+$/,
+  /^\/booking\/[a-f0-9]{16,64}$/
 ];
 
 // ─── Small helpers ───────────────────────────────────────────

@@ -38,6 +38,7 @@ const Service = require('./Service')(sequelize);
 const HolidayPromotion = require('./HolidayPromotion')(sequelize);
 const PromotionAuditLog = require('./PromotionAuditLog')(sequelize);
 const NewsletterSubscriber = require('./NewsletterSubscriber')(sequelize);
+const Booking = require('./Booking')(sequelize);
 
 // Associations Configuration
 Resource.belongsTo(ResourceType, { foreignKey: 'typeId', as: 'type' });
@@ -78,7 +79,8 @@ const db = {
   Service,
   HolidayPromotion,
   PromotionAuditLog,
-  NewsletterSubscriber
+  NewsletterSubscriber,
+  Booking
 };
 
 module.exports = db;

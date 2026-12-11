@@ -488,17 +488,41 @@ router.get('/resources', async (req, res) => {
       const promoIds = await getPromotionTypeIds();
       if (promoIds.length) where.typeId = { [Op.notIn]: promoIds };
     }
+    let relevanceOrder = null;
     if (q) {
-      where[Op.or] = [
-        { title: { [Op.like]: `%${q}%` } },
-        { plainTextSnippet: { [Op.like]: `%${q}%` } }
-      ];
+      // Every word must appear somewhere (title, summary, audience or full text).
+      // "follow up" and "follow-up" match the same, and "leads" also finds "lead".
+      const words = q.toLowerCase()
+        .split(/[\s\-_,.;:/]+/)
+        .map(w => w.replace(/[%_\\'"]/g, ''))
+        .filter(w => w.length >= 2)
+        .slice(0, 6)
+        .map(w => (w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w));
+      if (words.length) {
+        // Best matches first: every word in the title, then some words in the title or summary
+        const esc = (w) => db.sequelize.escape(`%${w}%`);
+        const inTitle = (w) => `\`Resource\`.\`title\` LIKE ${esc(w)}`;
+        const inSummary = (w) => `\`Resource\`.\`plainTextSnippet\` LIKE ${esc(w)}`;
+        relevanceOrder = [db.sequelize.literal(
+          `CASE WHEN ${words.map(inTitle).join(' AND ')} THEN 0 ` +
+          `WHEN ${words.map(inTitle).join(' OR ')} THEN 1 ` +
+          `WHEN ${words.map(inSummary).join(' OR ')} THEN 2 ELSE 3 END`
+        ), 'ASC'];
+        where[Op.and] = words.map(w => ({
+          [Op.or]: [
+            { title: { [Op.like]: `%${w}%` } },
+            { plainTextSnippet: { [Op.like]: `%${w}%` } },
+            { audience: { [Op.like]: `%${w}%` } },
+            { richHtmlContent: { [Op.like]: `%${w}%` } }
+          ]
+        }));
+      }
     }
 
     const { count, rows } = await db.Resource.findAndCountAll({
       where,
       include: [{ model: db.ResourceType, as: 'type' }],
-      order: [['publishedDate', 'DESC']],
+      order: relevanceOrder ? [relevanceOrder, ['publishedDate', 'DESC']] : [['publishedDate', 'DESC']],
       limit,
       offset
     });
