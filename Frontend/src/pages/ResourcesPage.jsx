@@ -611,36 +611,6 @@ Subject: Action Plan & Scope Summary — [Company Name] + ScaleLink
 • Milestone 1 delivery timeline locked into production calendar.`
     },
     {
-      id: 5,
-      type: 'case-study',
-      title: 'How a Professional Services Firm Doubled Inbound Bookings in 12 Months',
-      description: 'How modernizing website architecture, clarifying service offerings, and automating booking funnels helped a financial consulting practice scale rapidly.',
-      image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80',
-      date: 'Feb 2026',
-      category: 'Case Studies',
-      author: 'ScaleLink Solutions Team',
-      readTime: '7 min read',
-      views: '1,050 views',
-      content: `How a Professional Services Firm Doubled Inbound Bookings in 12 Months
-
-For established advisory and consulting practices, growth often feels capped not by expertise, but by manual business systems. This case study breaks down how an advisory firm doubled their high-value client acquisition in 12 months.
-
-<strong>1. The Challenge</strong>
-The firm was relying on outdated static web pages, confusing service descriptions, and manual email back-and-forths to book introductory consultations. Many interested prospects dropped off during the friction-filled scheduling process.
-
-<strong>2. Strategic Interventions</strong>
-• Re-engineered the website architecture around 3 clear client starting points.
-• Created dedicated service landing pages addressing specific client pain points and regulatory considerations.
-• Deployed an automated calendar integration with built-in qualifying questions, ensuring only high-fit prospects booked strategy sessions.
-• Implemented automated SMS and email reminders that reduced appointment no-shows from 28% to under 4%.
-
-<strong>3. Business Impact</strong>
-Within 12 months of deployment:
-• Qualified strategy calls booked increased by 115%
-• Prospect conversion to engaged client rose from 22% to 39%
-• The firm reclaimed an estimated 15 hours per week of partner time previously wasted on manual scheduling and follow-ups.`
-    },
-    {
       id: 6,
       type: 'tool',
       title: 'Website ROI & Customer Acquisition Cost (CAC) Diagnostic Calculator',
